@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k6-traffic-script
+  namespace: default
+data:
+  script.js: |
+    import http from 'k6/http';
+    import { sleep } from 'k6';
+
+    export const options = {
+      vus: 30,
+      duration: '15m',
+    };
+
+    export default function () {
+      const params = {
+        headers: {
+          'Host': 'modinoai.ir',
+        },
+      };
+      http.get('http://traefik.kube-system.svc.cluster.local/', params);
+      http.get('http://traefik.kube-system.svc.cluster.local/tasks', params);
+      http.get('http://traefik.kube-system.svc.cluster.local/api/tasks', params);
+      http.get('http://traefik.kube-system.svc.cluster.local/api/does-not-exist', params);
+      
+      sleep(1);
+    }
+

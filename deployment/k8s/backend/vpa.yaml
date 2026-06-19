@@ -1,0 +1,22 @@
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: postgres-vpa
+  namespace: taskmanager
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    name: postgres
+  updatePolicy:
+    # Recommendation mode only. Does not restart pods.
+    updateMode: "Off"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "postgres"
+        minAllowed:
+          cpu: "200m"
+          memory: "256Mi"
+        maxAllowed:
+          cpu: "1"
+          memory: "2Gi"

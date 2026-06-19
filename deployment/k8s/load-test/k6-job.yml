@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-ingress-load-test
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+      - name: k6
+        image: registry.modinoai.ir/grafana/k6:latest
+        command: ["k6", "run", "/test/script.js"]
+        volumeMounts:
+        - name: script-volume
+          mountPath: /test
+      volumes:
+      - name: script-volume
+        configMap:
+          name: k6-traffic-script
+      restartPolicy: Never
+  backoffLimit: 2

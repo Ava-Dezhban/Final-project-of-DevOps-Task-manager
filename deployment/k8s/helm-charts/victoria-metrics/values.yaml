@@ -1,0 +1,78 @@
+vmsingle:
+  enabled: true
+  ingress:
+    enabled: true
+    annotations:
+      kubernetes.io/ingress.class: traefik
+      traefik.ingress.kubernetes.io/service.serversscheme: http
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      cert-manager.io/cluster-issuer: "letsencrypt"
+    hosts:
+      - victoria.modinoai.ir
+    tls:
+      - secretName: victoria-server-tls
+        hosts:
+          - victoria.modinoai.ir
+  spec:
+    storage:
+      resources:
+        requests:
+          storage: 5Gi
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - "worker2"
+
+grafana:
+  enabled: true
+  ingress:
+    enabled: true
+    hosts:
+      - grafana.modinoai.ir
+    annotations:
+      kubernetes.io/ingress.class: traefik
+      traefik.ingress.kubernetes.io/service.serversscheme: http
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      cert-manager.io/cluster-issuer: "letsencrypt"
+    tls:
+      - secretName: grafana-server-tls
+        hosts:
+          - grafana.modinoai.ir
+  persistence:
+    enabled: true
+    storageClassName: nfs-storage
+    size: 1Gi
+
+defaultDatasources:
+  extra:
+    - name: Loki
+      type: loki
+      uid: loki
+      url: http://loki.logging.svc.cluster.local:3100
+      access: proxy
+      version: 1
+      orgId: 1
+      isDefault: false
+      editable: true
+      jsonData:
+        httpMethod: GET
+
+kube-state-metrics:
+  enabled: true
+
+prometheus-node-exporter:
+  enabled: true
+
+vmagent:
+  enabled: true
+
+vmalert:
+  enabled: true

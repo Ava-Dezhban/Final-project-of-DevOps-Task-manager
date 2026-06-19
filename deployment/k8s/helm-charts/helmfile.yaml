@@ -1,0 +1,126 @@
+repositories:
+  - name: cowboysysop
+    url: https://nexus.modinoai.ir/repository/helm-cowboysysop/
+
+  - name: jetstack 
+    url: https://nexus.modinoai.ir/repository/helm-jetstack/
+
+  - name: bedag
+    url: https://nexus.modinoai.ir/repository/helm-bedag/
+
+  - name: traefik
+    url: https://nexus.modinoai.ir/repository/helm-traefik/
+
+  - name: argocd
+    url: https://nexus.modinoai.ir/repository/helm-argocd/
+
+  - name: nfs-provisioner
+    url: https://nexus.modinoai.ir/repository/helm-nfs-provisioner/
+
+  - name: grafana
+    url: https://nexus.modinoai.ir/repository/helm-grafana/
+
+  - name: vm
+    url: https://nexus.modinoai.ir/repository/helm-victoria-metrics/
+
+  - name: rancher-stable
+    url: https://nexus.modinoai.ir/repository/helm-rancher/
+
+releases:
+  - name: vertical-pod-autoscaler
+    namespace: kube-system
+    chart: cowboysysop/vertical-pod-autoscaler
+    version: 11.1.1
+
+  - name: cert-manager
+    namespace: cert-manager
+    createNamespace: true
+    chart: jetstack/cert-manager
+    version: 1.19.3
+    wait: true
+    values: 
+      - cert-manager/values.yaml
+
+  - name: cert-manager-issuers
+    chart: bedag/raw
+    namespace: cert-manager
+    disableValidation: true
+    needs:
+      - cert-manager/cert-manager
+    values:
+      - cert-manager-issuer/values.yaml
+
+  - name: traefik
+    namespace: kube-system
+    chart: traefik/traefik
+    version: 40.2.0
+    values:
+      - traefik/values.yaml
+  
+  - name: argocd
+    namespace: argocd
+    createNamespace: true
+    chart: argocd/argo-cd
+    version: 9.5.19
+    values:
+      - argocd/values.yaml
+
+  - name: nfs-provisioner
+    namespace: kube-system
+    chart: nfs-provisioner/nfs-subdir-external-provisioner
+    version: 4.0.18
+    values:
+      - storageClass:
+          name: nfs-storage
+          reclaimPolicy: Retain
+          defaultClass: true
+      - nfs:
+          server: 192.168.0.1
+          path: /volumes/_nogroup/700fe8f0-f6a3-404c-b8df-1f970806da8c/8e8d0c9f-2b31-4c63-abc3-e42a68b4d387
+
+  - name: loki
+    namespace: logging
+    createNamespace: true
+    chart: grafana/loki
+    version: 7.0.0
+    values:
+      - loki/values.yaml
+
+  - name: alloy
+    namespace: logging
+    createNamespace: true
+    chart: grafana/alloy
+    version: 1.8.2
+    values:
+      - alloy/values.yaml
+    needs:
+      - logging/loki
+
+  - name: vm-operators
+    namespace: monitoring
+    createNamespace: true
+    chart: vm/victoria-metrics-operator
+    version: 0.63.1
+    wait: true
+
+  - name: vm-stack
+    namespace: monitoring
+    createNamespace: true
+    chart: vm/victoria-metrics-k8s-stack
+    version: 0.81.0
+    values:
+      - victoria-metrics/values.yaml
+    needs:
+     - monitoring/vm-operators
+
+  - name: rancher
+    namespace: cattle-system
+    createNamespace: true
+    chart: rancher-stable/rancher
+    version: 2.14.2
+    wait: true
+    needs:
+      - cert-manager/cert-manager-issuers
+      - kube-system/traefik
+    values:
+      - rancher/values.yaml

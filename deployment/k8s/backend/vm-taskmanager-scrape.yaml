@@ -1,0 +1,23 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: taskmanager-metrics-collector
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/instance: vm-stack
+spec:
+  namespaceSelector:
+    matchNames:
+      - taskmanager 
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - backend-app
+          - frontend
+          - redis
+          - postgres
+  endpoints:
+    - port: metrics
+      interval: 15s

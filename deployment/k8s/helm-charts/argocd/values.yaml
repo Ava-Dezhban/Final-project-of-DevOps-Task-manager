@@ -1,0 +1,45 @@
+global:
+  domain: argocd.modinoai.ir
+  hostAliases:
+    - ip: "192.168.0.5"
+      hostnames:
+        - "gitlab.modinoai.ir"
+  image:
+    repository: quay.modinoai.ir/argoproj/argocd
+
+configs:
+  params: 
+    "server.insecure": true
+
+server:
+  ingress:
+    enabled: true
+    https: false 
+    annotations: 
+      kubernetes.io/ingress.class: traefik
+      traefik.ingress.kubernetes.io/service.serversscheme: http
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      cert-manager.io/cluster-issuer: "letsencrypt"
+    hosts:
+      - argocd.modinoai.ir
+    tls:
+      - secretName: argocd-server-tls
+        hosts:
+          - argocd.modinoai.ir
+
+redis:
+  image:
+    repository: registry.modinoai.ir/redis
+
+dex:
+  image:
+    repository: ghcr.modinoai.ir/dexidp/dex
+
+controller:
+  image:
+    repository: quay.modinoai.ir/argoproj/argocd
+
+repoServer:
+  image:
+    repository: quay.modinoai.ir/argoproj/argocd

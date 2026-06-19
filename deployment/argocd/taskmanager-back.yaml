@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: taskmanager-backend-app
+spec:
+  project: default
+  source:
+    repoURL: https://gitlab.modinoai.ir/task-manager/deployment.git
+    path: k8s/backend/
+    targetRevision: HEAD
+    directory:
+      recurse: true
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: taskmanager
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

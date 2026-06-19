@@ -1,0 +1,53 @@
+hostname: rancher.modinoai.ir
+
+bootstrapPassword: salamOlagh3aZ!z
+
+ingress:
+  enabled: true
+  includeDefaultExtraAnnotations: false
+  tls:
+    source: secret
+    secretName: tls-rancher-ingress
+  extraAnnotations:
+    kubernetes.io/ingress.class: "traefik"
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt" 
+
+letsEncrypt:
+  email: fateme.khodayari97@gmail.com
+  ingress:
+    class: traefik
+
+certmanager:
+  issuerName: "letsencrypt"
+  issuerKind: "ClusterIssuer"
+
+extraNodeSelectorTerms:
+  - key: kubernetes.io/hostname
+    operator: In
+    values:
+      - "worker1"
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: 1500m
+    memory: 2Gi
+
+replicas: 1
+
+livenessProbe:
+  initialDelaySeconds: 60
+  periodSeconds: 30
+
+readinessProbe:
+  initialDelaySeconds: 60
+  periodSeconds: 30
+
+startupProbe:
+  initialDelaySeconds: 60
+  failureThreshold: 30
+  periodSeconds: 10

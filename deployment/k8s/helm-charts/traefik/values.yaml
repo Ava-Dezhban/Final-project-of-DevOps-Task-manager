@@ -1,0 +1,52 @@
+deployment: 
+  enabled: true
+  kind: DaemonSet
+
+metrics:
+  prometheus:
+    entryPoint: metrics
+    addRoutersLabels: true
+    addServicesLabels: true
+
+providers:
+  kubernetesIngress:
+    enabled: true
+  kubernetesCRD:
+    enabled: true
+
+service:
+  enabled: true
+  type: NodePort
+
+ports:
+  metrics:
+    port: 8082
+    expose: 
+      default: true
+    exposedPort: 8082
+  web:
+    port: 8000
+    nodePort: 32080
+    expose: 
+      default: true
+    exposedPort: 80
+    proxyProtocol:
+      trustedIPs:
+        - "127.0.0.1"
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1"
+        - "192.168.0.5"
+  websecure:
+    port: 8443
+    nodePort: 32443
+    expose: 
+      default: true
+    exposedPort: 443
+    proxyProtocol:
+      trustedIPs:
+        - "127.0.0.1"
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1"
+        - "192.168.0.5"

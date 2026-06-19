@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: traefik-metrics-collector
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/instance: vm-stack
+spec:
+  namespaceSelector:
+    matchNames:
+      - kube-system
+      - taskmanager
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: traefik
+  endpoints:
+    - port: metrics
+      interval: 15s
+      honorLabels: true 
